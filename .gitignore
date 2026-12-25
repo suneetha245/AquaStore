@@ -1,0 +1,9 @@
+node_modules/
+android/
+.env
+.env.*
+!.env.example
+service-account.json
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+.DS_Store

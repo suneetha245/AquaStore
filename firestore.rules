@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    match /users/{id} {
+      allow read: if signedIn() && (request.auth.uid == id || admin());
+      allow create: if signedIn() && request.auth.uid == id &&
+        ((request.resource.data.role == 'customer' && request.resource.data.status == 'approved') ||
+         (request.resource.data.role == 'dealer' && request.resource.data.status == 'pending'));
+      allow update: if admin() || (signedIn() && request.auth.uid == id &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone','address','fcmToken']));
+    }
+    match /products/{id} { allow read: if signedIn(); allow write: if admin(); }
+    match /{col}/{id} {
+      allow read: if col in ['orders','bookings'] && signedIn() && (resource.data.uid == request.auth.uid || admin());
+      allow create: if col in ['orders','bookings'] && signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if col in ['orders','bookings'] && admin();
+    }
+  }
+}

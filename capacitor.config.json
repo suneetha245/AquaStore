@@ -1,0 +1,2 @@
+{"appId":"com.califnco.aquastore","appName":"AquaStore","webDir":"www",
+"plugins":{"PushNotifications":{"presentationOptions":["badge","sound","alert"]}}}

@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaStore Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<header><b>AquaStore Admin</b></header><main id="view"><div class="card"><input id="em" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button onclick="login()">Sign in</button></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script>
+firebase.initializeApp(CONFIG.firebase);
+const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const login=()=>auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(e=>alert(e.message));
+const sel=(col,id,cur,opts)=>`<select onchange="setStatus('${col}','${id}',this.value)">${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
+async function setStatus(col,id,status){
+  await db.doc(col+'/'+id).update({status});
+  if(col==='orders') fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify({orderId:id})});
+}
+function watch(q,el,render){q.onSnapshot(s=>$(el).innerHTML=s.docs.map(d=>`<div class="card">${render(d.id,d.data())}</div>`).join('')||'<small>Nothing yet.</small>')}
+auth.onAuthStateChanged(async u=>{
+  if(!u) return;
+  if((await db.doc('users/'+u.uid).get()).data()?.role!=='admin') return alert('Not an admin account');
+  $('view').innerHTML='<h2>Orders</h2><div id="o"></div><h2>Dealers</h2><div id="d"></div><h2>Service desk</h2><div id="s"></div>';
+  watch(db.collection('orders').orderBy('createdAt','desc'),'o',(id,o)=>`<b>${esc(o.name)}</b> (${esc(o.role)}), ₹${o.total}<br><small>ID ${id}<br>${esc(o.address)}</small><br>${o.items.map(i=>esc(i.name)+' × '+esc(i.qty)).join('<br>')}${sel('orders',id,o.status,['Placed','Confirmed','Shipped','Delivered','Cancelled'])}`);
+  watch(db.collection('users').where('role','==','dealer'),'d',(id,d)=>`<b>${esc(d.name)}</b> ${esc(d.phone)}${sel('users',id,d.status,['pending','approved','rejected'])}`);
+  watch(db.collection('bookings').orderBy('createdAt','desc'),'s',(id,b)=>`<b>${esc(b.type)}</b>, ${esc(b.date)}<br>${esc(b.name)} ${esc(b.phone)}<br>${esc(b.note)}${sel('bookings',id,b.status,['Open','Assigned','Closed'])}`);
+});
+</script></body></html>
