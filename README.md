@@ -2,7 +2,7 @@
 One web codebase: Android app (Capacitor), admin panel (Vercel), daily Instagram post (GitHub Actions).
 
 ## Deploy, in this order
-1. **Firebase** (Spark plan): create a project. Enable Authentication > Email/Password and Firestore. Paste `firestore.rules` into Firestore > Rules and publish.
+1. **Firebase**: create a project. Enable Authentication > Email/Password and Firestore. Dealer signup stores the selected business proof type, business address, shop location, and optional GSTIN in the protected user profile; it does not upload a document. Firebase Storage is only needed for older uploaded proofs, and requires the Blaze plan with a linked billing account. Publish `firestore.rules` in Firestore > Rules.
 2. Add a **Web app** and copy its config into `www/config.js`. Add an **Android app** with package `com.califnco.aquastore`, download `google-services.json` into this folder.
 3. Project settings > Service accounts > Generate new private key. **Never upload this file to GitHub**; paste its contents as a secret (steps 5 and 6).
 4. **Keys**: Razorpay test key id, EmailJS (template variables `to_email`, `name`, `order_id`), Cloudinary (create an *unsigned* upload preset), Hugging Face token, Groq key, TextBee key and device id.
