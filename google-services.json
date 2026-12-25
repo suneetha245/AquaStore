@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "876701484904",
+    "project_id": "aquastore-faa10",
+    "storage_bucket": "aquastore-faa10.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:876701484904:android:24983bcf15ca8ecdd1f8dd",
+        "android_client_info": {
+          "package_name": "com.califnco.aquastore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhIdAnOcYHfMDU_7zfPN7hsPoTM4k8zhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
