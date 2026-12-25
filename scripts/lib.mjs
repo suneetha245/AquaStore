@@ -1,5 +1,5 @@
 export async function image(prompt) {
-  const r = await fetch('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell', {
+  const r = await fetch('https://router.huggingface.co/fal-ai/models/black-forest-labs/FLUX.1-dev', {
     method: 'POST', headers: { Authorization: `Bearer ${process.env.HF_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ inputs: prompt }) });
   if (!r.ok) throw new Error('Image: ' + (await r.text()));
